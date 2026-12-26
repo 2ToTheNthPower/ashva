@@ -1,6 +1,6 @@
 # ashva
 
-[![build](https://github.com/2ToTheNthPower/ashva/actions/workflows/build.yml/badge.svg)](https://github.com/2ToTheNthPower/ashva/actions/workflows/build.yml)
+[![build](https://github.com/2ToTheNthPower/ashva/actions/workflows/build.yaml/badge.svg)](https://github.com/2ToTheNthPower/ashva/actions/workflows/build.yaml)
 
 See what a Python package depends on, and how heavily, in milliseconds. `ashva`
 is a native binary (with Python bindings) that reads source files directly: no
