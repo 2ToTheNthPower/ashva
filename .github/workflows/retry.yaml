@@ -1,0 +1,43 @@
+name: retry
+
+# GitHub cancels a job when no hosted runner picks it up within about 15
+# minutes, and that limit cannot be raised (`timeout-minutes` only starts once a
+# job is running). macOS runners are often scarce, so ask again when that is the
+# only thing that went wrong. Real failures are left alone.
+
+on:
+  workflow_run:
+    workflows: [build]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+
+jobs:
+  retry:
+    # 16 attempts of 15 minutes: keep trying for about four hours.
+    if: >-
+      contains(fromJSON('["failure", "cancelled"]'), github.event.workflow_run.conclusion)
+      && github.event.workflow_run.run_attempt < 16
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RUN: ${{ github.event.workflow_run.id }}
+      ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+    steps:
+      - name: Re-run if the only problem was a missing runner
+        run: |
+          jobs=$(gh api --paginate "repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs" \
+            --jq '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped") | .id')
+          [ -n "$jobs" ] || { echo "no unsuccessful jobs"; exit 0; }
+          for job in $jobs; do
+            if ! gh api "repos/$REPO/check-runs/$job/annotations" --jq '.[].message' |
+                grep -q "not acquired by Runner"; then
+              echo "job $job failed for another reason: not retrying"
+              exit 0
+            fi
+          done
+          echo "no runner was available in attempt $ATTEMPT: trying again"
+          gh api -X POST "repos/$REPO/actions/runs/$RUN/rerun-failed-jobs"
