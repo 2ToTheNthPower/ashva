@@ -1,0 +1,37 @@
+[package]
+name = "ashva"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "See what a Python package depends on, and how heavily, in milliseconds"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/2ToTheNthPower/ashva"
+readme = "README.md"
+
+[lib]
+name = "ashva"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "ashva"
+path = "src/main.rs"
+required-features = ["cli"]
+
+[features]
+default = []
+cli = []
+extension-module = ["pyo3/extension-module"]
+python = ["dep:pyo3"]
+
+[dependencies]
+pyo3 = { version = "0.30", optional = true, features = ["abi3-py310"] }
+memchr = "2.7"
+rayon = "1.12"
+rustc-hash = "2.1"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true

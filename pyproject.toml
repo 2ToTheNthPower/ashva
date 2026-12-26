@@ -1,0 +1,27 @@
+[build-system]
+requires = ["maturin>=1.16,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "ashva"
+version = "0.1.0"
+description = "See what a Python package depends on, and how heavily, in milliseconds"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT OR Apache-2.0" }
+authors = [{ name = "Aaron" }]
+keywords = ["python", "imports", "dependencies", "graph", "pydeps"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Rust",
+    "Topic :: Software Development :: Libraries",
+]
+
+[project.urls]
+Repository = "https://github.com/2ToTheNthPower/ashva"
+
+[tool.maturin]
+bindings = "pyo3"
+features = ["python", "extension-module"]
+module-name = "ashva._ashva"
+data = "ashva.data"

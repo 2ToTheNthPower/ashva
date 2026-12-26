@@ -1,0 +1,7 @@
+/target/
+/dist/
+/ashva.data/
+.venv/
+__pycache__/
+*.so
+*.pyd
