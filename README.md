@@ -50,6 +50,15 @@ Counting is syntactic, with one scope per file:
 
 ## Install
 
+```sh
+uv tool install ashva            # or: pipx install ashva
+```
+
+There are wheels for Linux (x86_64, ARM64), macOS (Apple silicon) and Windows
+(x86_64). To add the Python API to a project, use `uv add ashva`.
+
+### From source
+
 You need Rust, [uv](https://docs.astral.sh/uv/) and maturin (`uv tool install maturin`).
 
 ```sh
@@ -61,6 +70,10 @@ uv tool install dist/ashva-*.whl   # `ashva` everywhere; or `uv pip install` int
 
 Tests: `cargo test --features cli`, then `python tests/test_ashva.py` in a venv with
 the wheel installed.
+
+To release, set the version in `Cargo.toml`, run `cargo check` to update
+`Cargo.lock`, commit, and push a matching tag such as `v0.1.0`. GitHub Actions
+then publishes to PyPI and creates a GitHub release.
 
 ## Python API
 

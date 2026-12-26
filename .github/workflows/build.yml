@@ -54,9 +54,42 @@ jobs:
           path: dist/*.whl
           if-no-files-found: error
 
-  release:
+  check-version:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Every wheel must match the tag
+        run: |
+          ls dist
+          for wheel in dist/*.whl; do
+            case "$wheel" in
+              dist/ashva-"${GITHUB_REF_NAME#v}"-*) ;;
+              *) echo "::error::$wheel does not match tag $GITHUB_REF_NAME"; exit 1 ;;
+            esac
+          done
+
+  pypi:
+    needs: check-version
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/ashva
+    permissions:
+      id-token: write # trusted publishing: no stored token
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  release:
+    needs: pypi
     runs-on: ubuntu-latest
     permissions:
       contents: write
